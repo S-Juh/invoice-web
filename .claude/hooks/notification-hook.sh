@@ -32,18 +32,29 @@ echo "DEBUG: MESSAGE = '$MESSAGE'" >&2
 echo "DEBUG: PROJECT_NAME = '$PROJECT_NAME'" >&2
 echo "DEBUG: TIMESTAMP = '$TIMESTAMP'" >&2
 
-# JSON payload 생성
-PAYLOAD=$(printf '{"channel": "#claude-code", "username": "Claude Code", "text": "🔔 권한 요청 알림\n\n프로젝트: %s\n상태: %s\n시간: %s\n\nClaude Code에서 알림이 도착했습니다.", "icon_emoji": ":bell:"}' "$PROJECT_NAME" "$MESSAGE" "$TIMESTAMP")
-
-echo "DEBUG: PAYLOAD = '$PAYLOAD'" >&2
+# JSON payload 생성 (jq로 이스케이프 처리 + UTF-8 인코딩 보장)
+PAYLOAD_FILE=$(mktemp)
+jq -n \
+  --arg project "$PROJECT_NAME" \
+  --arg status "$MESSAGE" \
+  --arg time "$TIMESTAMP" \
+  '{channel: "#claude-code", username: "Claude Code", icon_emoji: ":bell:",
+    text: "🔔 권한 요청 알림\n\n프로젝트: \($project)\n상태: \($status)\n시간: \($time)\n\nClaude Code에서 알림이 도착했습니다."}' \
+  > "$PAYLOAD_FILE"
 
 # Slack으로 알림 전송
+# 주의: payload를 커맨드라인 인자(--data-urlencode)로 넘기면 Git Bash -> 네이티브 curl.exe
+# 프로세스 생성 과정에서 UTF-8 -> 시스템 코드페이지 변환이 일어나 한글이 깨진다.
+# 파일로 전달(--data-binary @file)하면 curl이 바이트를 그대로 읽어 보내므로 이 문제를 피할 수 있다.
 curl -X POST \
-  --data-urlencode "payload=$PAYLOAD" \
+  -H "Content-Type: application/json; charset=utf-8" \
+  --data-binary "@$PAYLOAD_FILE" \
   "$SLACK_WEBHOOK_URL" > /dev/null 2>&1
+STATUS=$?
+rm -f "$PAYLOAD_FILE"
 
 # 성공 여부 확인
-if [ $? -eq 0 ]; then
+if [ $STATUS -eq 0 ]; then
     echo "Slack 알림이 성공적으로 전송되었습니다." >&2
 else
     echo "Slack 알림 전송에 실패했습니다." >&2
