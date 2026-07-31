@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 노션 견적서 웹 조회 서비스
 
-## Getting Started
+노션(Notion)에서 작성·관리하는 견적서를 별도 로그인 없이 고유 링크(URL)로 클라이언트에게 공유하고, 브라우저 인쇄 기능을 통해 PDF로 저장할 수 있게 하는 웹 서비스입니다.
 
-First, run the development server:
+## 🎯 프로젝트 개요
+
+- **목적**: 노션 문서를 그대로 노출하지 않고, 신뢰할 수 있는 별도의 견적서 웹페이지로 클라이언트에게 전달
+- **범위**: 로그인 없는 견적서 조회 및 인쇄 기반 PDF 저장 (MVP)
+- **사용자**: 노션에서 견적서를 작성하는 내부 담당자, 링크로 견적서를 확인하는 클라이언트
+
+자세한 요구사항은 [`docs/PRD.md`](./docs/PRD.md)를 참고하세요.
+
+## 🛠️ 기술 스택
+
+- Framework: Next.js 15.5.3 (App Router)
+- Runtime: React 19
+- Language: TypeScript
+- Styling: TailwindCSS v4 + shadcn/ui
+- Notion 연동: `@notionhq/client` (서버 사이드 전용)
+
+## 🚀 시작하기
 
 ```bash
+# 의존성 설치
+npm install
+
+# 개발 서버 실행
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# 빌드
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+[http://localhost:3000](http://localhost:3000)에서 확인할 수 있습니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 환경 변수
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+루트에 `.env` 파일을 만들고 아래 값을 채워주세요 (커밋되지 않습니다):
 
-## Learn More
+```
+NOTION_TOKEN=
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 📖 문서
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [PRD 문서](./docs/PRD.md) - 상세 요구사항
+- [개발 가이드](./CLAUDE.md) - 개발 지침
