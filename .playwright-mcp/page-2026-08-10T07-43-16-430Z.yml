@@ -1,0 +1,21 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - generic [ref=f1e3]:
+      - heading "INV-2026-001 조회 로그" [level=1] [ref=f1e4]
+      - paragraph [ref=f1e5]: "클라이언트: (주)비즈아이"
+    - list [ref=f1e6]:
+      - listitem [ref=f1e7]: 2026. 08. 10. 16:41
+      - listitem [ref=f1e8]: 2026. 08. 10. 16:41
+      - listitem [ref=f1e9]: 2026. 08. 10. 16:41
+      - listitem [ref=f1e10]: 2026. 08. 10. 16:41
+      - listitem [ref=f1e11]: 2026. 08. 10. 16:41
+      - listitem [ref=f1e12]: 2026. 08. 10. 16:41
+      - listitem [ref=f1e13]: 2026. 08. 10. 16:41
+      - listitem [ref=f1e14]: 2026. 08. 10. 16:41
+      - listitem [ref=f1e15]: 2026. 08. 10. 16:41
+      - listitem [ref=f1e16]: 2026. 08. 10. 16:41
+      - listitem [ref=f1e17]: 2026. 08. 10. 16:41
+      - listitem [ref=f1e18]: 2026. 08. 10. 16:40
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f1e24] [cursor=pointer]
+  - alert [ref=f1e28]

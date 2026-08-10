@@ -26,6 +26,12 @@ export const ITEM_PROPERTIES = {
   amount: '금액',
 } as const
 
+export const VIEW_LOG_PROPERTIES = {
+  title: '제목',
+  viewedAt: '조회일시',
+  quote: '소속 견적서',
+} as const
+
 type PageProperties = PageObjectResponse['properties']
 type PageProperty = PageProperties[string]
 

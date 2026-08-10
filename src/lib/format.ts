@@ -12,3 +12,17 @@ export function formatDate(dateString: string): string {
   const [year, month, day] = dateString.slice(0, 10).split('-')
   return `${year}.${month}.${day}`
 }
+
+// 조회 로그의 조회일시는 시각(offset) 포함 ISO 문자열이라 new Date()로 안전하게 파싱 가능하다.
+const dateTimeFormatter = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+})
+
+export function formatDateTime(dateString: string): string {
+  return dateTimeFormatter.format(new Date(dateString))
+}

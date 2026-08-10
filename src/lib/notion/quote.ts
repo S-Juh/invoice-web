@@ -31,6 +31,13 @@ function isQuoteStatus(value: string): value is QuoteStatus {
   return (QUOTE_STATUSES as readonly string[]).includes(value)
 }
 
+// 유효기간(validUntil)이 오늘(자정 기준)보다 과거인지 확인한다
+function isExpired(validUntil: string): boolean {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return new Date(validUntil) < today
+}
+
 // 견적서 페이지가 실제 Invoices DB 소속인지 확인한다 (다른 워크스페이스 페이지가 slug로 들어오는 것을 방지)
 // database_id는 extractNotionId로 정규화 후 비교한다 (.env에 대시 없이 입력돼도 안전하게 비교하기 위함)
 function isInvoicePage(page: PageObjectResponse): boolean {
@@ -84,7 +91,7 @@ function mapPageToQuote(page: PageObjectResponse, items: QuoteItem[]): Quote {
  * slug(Notion Page ID)로 견적서 1건을 조회한다.
  *
  * 반환값 규약:
- * - `null`: slug 형식 불량, 페이지 없음, 다른 DB 소속 등 "유효하지 않은 링크"로 취급해야 하는 모든 경우
+ * - `null`: slug 형식 불량, 페이지 없음, 다른 DB 소속, 유효기간 만료 등 "유효하지 않은 링크"로 취급해야 하는 모든 경우
  *   (다른 견적서의 존재 여부가 노출되지 않도록 원인을 구분하지 않고 통합한다)
  * - throw: property 스키마 불일치, 인증/네트워크 오류 등 실제 장애 — 호출부에서 error.tsx로 처리한다
  */
@@ -117,5 +124,10 @@ export const getQuoteBySlug = cache(async function getQuoteBySlug(
   const itemIds = getRelationIds(page.properties, INVOICE_PROPERTIES.items)
   const items = await Promise.all(itemIds.map(fetchQuoteItem))
 
-  return mapPageToQuote(page, items)
+  const quote = mapPageToQuote(page, items)
+  if (isExpired(quote.validUntil)) {
+    return null
+  }
+
+  return quote
 })

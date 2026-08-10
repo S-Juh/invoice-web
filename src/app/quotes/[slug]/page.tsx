@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { getQuoteBySlug } from '@/lib/notion/quote'
+import { recordView } from '@/lib/notion/view-log'
 import { QuoteDetail } from '@/components/quotes/quote-detail'
 
 export default async function QuotePage({
@@ -13,6 +14,8 @@ export default async function QuotePage({
   if (!quote) {
     notFound()
   }
+
+  await recordView(quote.id).catch(() => {})
 
   return <QuoteDetail quote={quote} />
 }
