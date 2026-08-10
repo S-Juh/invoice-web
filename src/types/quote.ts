@@ -15,6 +15,15 @@ export interface QuoteItem {
   amount: number
 }
 
+/** 목록 화면용 경량 요약 정보. 견적 항목(items)은 포함하지 않는다. */
+export interface QuoteSummary {
+  id: string
+  quoteNumber: string
+  clientName: string
+  issueDate: string
+  status: QuoteStatus
+}
+
 export interface Quote {
   /** Notion Page ID. 별도 slug 없이 이 값을 그대로 공개 URL 식별자로 사용한다. */
   id: string

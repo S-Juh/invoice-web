@@ -9,6 +9,7 @@ const envSchema = z.object({
   NOTION_TOKEN: z.string().min(1),
   NOTION_DATABASE_ID: z.string().min(1),
   NOTION_VIEW_LOG_DATABASE_ID: z.string().min(1),
+  NOTION_INVOICE_DATA_SOURCE_ID: z.string().min(1),
 })
 
 export const env = envSchema.parse({
@@ -18,6 +19,7 @@ export const env = envSchema.parse({
   NOTION_TOKEN: process.env.NOTION_TOKEN,
   NOTION_DATABASE_ID: process.env.NOTION_DATABASE_ID,
   NOTION_VIEW_LOG_DATABASE_ID: process.env.NOTION_VIEW_LOG_DATABASE_ID,
+  NOTION_INVOICE_DATA_SOURCE_ID: process.env.NOTION_INVOICE_DATA_SOURCE_ID,
 })
 
 export type Env = z.infer<typeof envSchema>

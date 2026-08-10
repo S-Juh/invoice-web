@@ -23,7 +23,7 @@ import {
   getTitleText,
 } from '@/lib/notion/schema'
 import { SUPPLIER_INFO } from '@/lib/supplier-info'
-import type { Quote, QuoteItem, QuoteStatus } from '@/types/quote'
+import type { Quote, QuoteItem, QuoteStatus, QuoteSummary } from '@/types/quote'
 
 const QUOTE_STATUSES: readonly QuoteStatus[] = ['초안', '발행됨', '만료']
 
@@ -85,6 +85,37 @@ function mapPageToQuote(page: PageObjectResponse, items: QuoteItem[]): Quote {
     memo: getOptionalRichText(properties, INVOICE_PROPERTIES.memo),
     status,
   }
+}
+
+function mapPageToQuoteSummary(page: PageObjectResponse): QuoteSummary {
+  const { properties } = page
+  const status = getSelectName(properties, INVOICE_PROPERTIES.status)
+  if (!isQuoteStatus(status)) {
+    throw new Error(`알 수 없는 견적서 상태입니다: ${status}`)
+  }
+
+  return {
+    id: page.id,
+    quoteNumber: getTitleText(properties, INVOICE_PROPERTIES.quoteNumber),
+    clientName: getRichText(properties, INVOICE_PROPERTIES.clientName),
+    issueDate: getDateStart(properties, INVOICE_PROPERTIES.issueDate),
+    status,
+  }
+}
+
+/**
+ * 견적서 목록을 요약 정보로 조회한다 (내부 관리 화면용, 견적 항목은 포함하지 않음).
+ * 클라이언트 공개 링크(getQuoteBySlug)와 달리 만료 여부로 걸러내지 않는다.
+ */
+export async function getQuotes(): Promise<QuoteSummary[]> {
+  const response = await notion.dataSources.query({
+    data_source_id: env.NOTION_INVOICE_DATA_SOURCE_ID,
+    sorts: [
+      { property: INVOICE_PROPERTIES.issueDate, direction: 'descending' },
+    ],
+  })
+
+  return response.results.filter(isFullPage).map(mapPageToQuoteSummary)
 }
 
 /**
